@@ -7,7 +7,7 @@
 //! - A frozen, invulnerable `minecraft:mannequin` statue at each bot's
 //!   position (toggleable via `showStatue` / Options > Mods) so you can
 //!   visually see where your bots stand.
-//! - Rebindable shortcuts in Options > Controls > AFK Bot Mod:
+//! - Rebindable shortcuts for the host of a local world, in Options > Controls > AFK Bot Mod:
 //!   - Add AFK Bot here (default `J`) -> `/bot quickadd`
 //!   - Remove nearest AFK Bot (default `K`) -> `/bot quickremove`
 //!   - Show AFK Bots (default `U`) -> `/bot list`
@@ -732,7 +732,13 @@ impl Hooks for AfkBotMod {
             rt.key_list_down = list_down;
             prev
         };
-        if !host.playing() || !host.on(MOD_ID) {
+        if !host.playing()
+            || !host.on(MOD_ID)
+            || !host
+                .client_session()
+                .client_server()
+                .is_some_and(|server| server.integrated_local)
+        {
             return;
         }
         if add_down && !prev_add {
